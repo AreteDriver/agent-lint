@@ -10,6 +10,27 @@ Catch expensive, fragile, or ungoverned agent workflows before they hit producti
 
 ---
 
+## Try a failing check
+
+**Status · Maintained static analyzer.** After installing the published CLI with `pip install agentlinter` in a virtual environment, save this example as `review.yaml`:
+
+```yaml
+name: No Budget Workflow
+steps:
+  - id: plan
+    type: claude_code
+    params:
+      role: planner
+      prompt: "Plan"
+  - id: build
+    type: claude_code
+    params:
+      role: builder
+      prompt: "Build"
+```
+
+Run `agent-lint lint review.yaml --fail-under 100`. The [test fixture](tests/conftest.py) omits a token budget. The [CLI regression test](tests/test_cli.py) expects `Below threshold` and exit code 1. The check runs without executing either workflow step.
+
 ## What this demonstrates
 
 - Translating AI workflow governance into executable, reviewable checks.
@@ -152,6 +173,5 @@ Agent configs are deterministic artifacts — they should be audited determinist
 
 - **[mcp-manager](https://github.com/AreteDriver/mcp-manager)** — MCP server manager with built-in audit (`pip install arete-mcp`)
 - **[ai-spend](https://github.com/AreteDriver/ai-spend)** — Cost observability for the workflows agent-lint guards (`pip install ai-spend`)
-- **[animus](https://github.com/AreteDriver/animus)** — The AI operating environment with built-in quality gates and eval pipeline
 
 *Part of the [AreteDriver](https://github.com/AreteDriver) AI tooling ecosystem.*
